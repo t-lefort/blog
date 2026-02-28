@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechNotes — Domotique & Productivité</title>
+  <meta name="description" content="Articles pratiques sur la domotique, la productivité et les outils tech open source." />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --bg-card: #1a1d27;
+      --bg-hover: #21253a;
+      --border: #2a2f45;
+      --accent: #6366f1;
+      --accent-dim: #4f52c4;
+      --accent-glow: rgba(99,102,241,0.15);
+      --text: #e2e4ef;
+      --text-muted: #7c82a0;
+      --text-heading: #f1f3ff;
+      --tag-bg: rgba(99,102,241,0.12);
+      --tag-color: #818cf8;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'Fira Code', 'Courier New', monospace;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      background: rgba(15,17,23,0.85);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+
+    .logo {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    nav {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: var(--text); }
+
+    /* ===== HERO ===== */
+    .hero {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 5rem 2rem 3rem;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      color: var(--text-heading);
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem 6rem;
+    }
+
+    /* ===== ARTICLE LIST (HOME) ===== */
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+      text-decoration: none;
+      display: block;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--tag-color);
+      background: var(--tag-bg);
+      border-radius: 4px;
+      padding: 0.2em 0.55em;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      line-height: 1.4;
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.1rem;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .card-meta .dot { color: var(--border); }
+
+    .read-more {
+      margin-left: auto;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* ===== ARTICLE VIEW ===== */
+    .article-view {
+      display: none;
+    }
+
+    .article-view.active {
+      display: block;
+    }
+
+    .home-view.hidden {
+      display: none;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      margin-bottom: 2.5rem;
+      transition: color 0.2s;
+    }
+
+    .back-btn:hover { color: var(--text); }
+
+    .article-header {
+      margin-bottom: 2.5rem;
+    }
+
+    .article-tags {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .article-header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      color: var(--text-heading);
+      line-height: 1.25;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .article-meta {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .article-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2rem 0;
+    }
+
+    /* ===== ARTICLE CONTENT ===== */
+    .article-content {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      line-height: 1.85;
+      color: var(--text);
+      max-width: 720px;
+    }
+
+    .article-content h2 {
+      font-family: var(--sans);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      margin: 2.5rem 0 0.85rem;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .article-content h3 {
+      font-family: var(--sans);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-heading);
+      margin: 1.75rem 0 0.6rem;
+      letter-spacing: -0.01em;
+    }
+
+    .article-content h4 {
+      font-family: var(--sans);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 1.5rem 0 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.8rem;
+    }
+
+    .article-content p {
+      margin-bottom: 1.25rem;
+    }
+
+    .article-content ul, .article-content ol {
+      margin: 0.5rem 0 1.25rem 1.5rem;
+    }
+
+    .article-content li {
+      margin-bottom: 0.5rem;
+    }
+
+    .article-content strong {
+      color: var(--text-heading);
+      font-weight: 600;
+    }
+
+    .article-content code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: rgba(99,102,241,0.1);
+      color: #a5b4fc;
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: var(--accent);
+      z-index: 200;
+      transition: width 0.1s;
+      display: none;
+    }
+
+    .progress-bar.visible { display: block; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .articles-grid { grid-template-columns: 1fr; }
+      .hero { padding: 3rem 1.5rem 2rem; }
+      main { padding: 0 1.5rem 4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header>
+    <div class="header-inner">
+      <a class="logo" href="#" onclick="showHome(); return false;">
+        Tech<span>Notes</span>
+      </a>
+      <nav>
+        <a href="#" onclick="showHome(); return false;">Articles</a>
+        <a href="#about">À propos</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="home-view">
+    <section class="hero">
+      <h1>Domotique, outils &amp; <em>productivité</em></h1>
+      <p>Des notes techniques sur ce qui fonctionne vraiment — sans superflu.</p>
+    </section>
+
+    <main>
+      <p class="section-label">Articles récents</p>
+      <div class="articles-grid" id="articlesList"></div>
+    </main>
+  </div>
+
+  <div id="article-view" class="article-view">
+    <main>
+      <button class="back-btn" onclick="showHome()">
+        ← Tous les articles
+      </button>
+      <article>
+        <div class="article-header">
+          <div class="article-tags" id="articleTags"></div>
+          <h1 id="articleTitle"></h1>
+          <div class="article-meta">
+            <span id="articleDate"></span>
+            <span>·</span>
+            <span id="articleReadtime"></span> min de lecture
+          </div>
+        </div>
+        <div class="article-divider"></div>
+        <div class="article-content" id="articleBody"></div>
+      </article>
+    </main>
+  </div>
+
+  <footer id="about">
+    <p>TechNotes — Notes techniques sur la domotique et la productivité.</p>
+  </footer>
+
+  <script>
+    const articles = [
+      {
+        id: "zigbee-home-assistant",
+        title: "Comment améliorer son réseau Zigbee avec Home Assistant",
+        tags: ["Domotique", "Zigbee", "Home Assistant"],
+        date: "Février 2026",
+        readtime: 7,
+        excerpt: "Un guide pratique pour optimiser votre maillage Zigbee : choix du canal, placement du coordinateur, ajout de routeurs et outils de diagnostic intégrés à Home Assistant.",
+        content: `
+<h2>Optimiser son réseau Zigbee avec Home Assistant : Le Guide Complet</h2>
+
+<p>Si vous avez récemment intégré Zigbee à votre écosystème Home Assistant, vous avez probablement découvert que ce protocole offre une stabilité et une efficacité énergétique impressionnantes. Cependant, pour en tirer le meilleur parti, il est essentiel de comprendre comment fonctionnent les réseaux maillés Zigbee et comment optimiser le vôtre pour une performance maximale.</p>
+
+<h2>Qu'est-ce que Zigbee et comment fonctionne le mesh réseau</h2>
+
+<p>Zigbee est un protocole de communication sans fil basé sur la norme IEEE 802.15.4, conçu pour connecter des appareils de domotique intelligente avec une consommation d'énergie minimale. Contrairement au WiFi, qui fonctionne en mode point d'accès centralisé, Zigbee utilise une <strong>architecture maillée</strong> où chaque appareil peut participer au relais des communications.</p>
+
+<p>Un réseau Zigbee se compose de trois types d'appareils : le <strong>Coordinateur</strong> (votre hub Zigbee), qui centralise le réseau ; les <strong>Routeurs</strong>, des appareils alimentés en permanence (ampoules, prises connectées) qui relaient les signaux ; et les <strong>Appareils terminaux</strong>, généralement alimentés par batterie (capteurs, télécommandes), qui communiquent uniquement avec leur routeur parent.</p>
+
+<p>Ce maillage permet à chaque routeur supplémentaire de créer une nouvelle voie possible pour les données, renforçant la couverture et la résilience du réseau. Si un appareil ne peut pas atteindre le coordinateur directement, le réseau trouvera automatiquement un chemin alternatif à travers les routeurs.</p>
+
+<h2>Les problèmes courants des réseaux Zigbee</h2>
+
+<p>Même bien configuré, un réseau Zigbee peut rencontrer des problèmes. Le principal défi est l'<strong>interférence électromagnétique</strong>. Zigbee et WiFi opèrent tous deux sur la bande 2.4 GHz, et les réseaux WiFi disposent d'une puissance de transmission 10 à 100 fois supérieure à celle de Zigbee. Cette asymétrie rend Zigbee particulièrement vulnérable aux interférences WiFi.</p>
+
+<p>D'autres problèmes courants incluent :</p>
+
+<ul>
+  <li><strong>La portée limitée</strong> des appareils, surtout sans routeurs intermédiaires pour créer un maillage efficace</li>
+  <li><strong>Un mauvais placement du coordinateur</strong> directement sur le serveur Home Assistant ou à proximité d'un routeur WiFi</li>
+  <li><strong>Les ports USB 3.0</strong>, connus pour émettre du bruit électromagnétique significatif sur la bande 2.4 GHz</li>
+</ul>
+
+<h2>Optimiser votre réseau Zigbee</h2>
+
+<h3>Choisir le bon canal Zigbee</h3>
+
+<p>Zigbee dispose de 16 canaux disponibles sur la bande 2.4 GHz. Les <strong>canaux 25 et 26</strong> sont généralement les meilleurs choix car ils sont positionnés en dehors des canaux WiFi standards. Si votre WiFi utilise le canal 1, évitez les canaux Zigbee 11 à 15. L'idéal est de configurer votre réseau WiFi en bande 5 GHz si possible, ce qui limite grandement les interférences avec Zigbee.</p>
+
+<h3>Positionnement du coordinateur</h3>
+
+<p>L'emplacement de votre coordinateur Zigbee est critique. Évitez de le placer directement sur votre serveur Home Assistant ou à proximité de routeurs WiFi. Utilisez une <strong>extension USB de 3 mètres minimum</strong> pour éloigner le coordinateur des interférences. Positionner votre hub en hauteur, de préférence au centre de votre maison et loin des appareils électriques, améliore significativement la couverture.</p>
+
+<h3>Stratégie de maillage avec les routeurs</h3>
+
+<p>La règle d'or est simple : plus vous avez de routeurs, mieux c'est. Chaque ampoule ou prise connectée Zigbee agit comme un relais. L'ajout stratégique de routeurs dans les zones mal couvertes, aux étages ou dans les couloirs, crée un maillage homogène. Idéalement, chaque routeur peut gérer 10 à 20 appareils enfants, donc dimensionnez votre stratégie en conséquence.</p>
+
+<h2>Outils de diagnostic dans Home Assistant</h2>
+
+<p>Home Assistant offre plusieurs solutions pour visualiser et diagnostiquer votre réseau Zigbee.</p>
+
+<p><strong>ZHA (Zigbee Home Automation)</strong> est l'intégration native de Home Assistant. Elle propose une interface simple pour gérer vos appareils et accéder à des informations basiques sur la topologie du réseau. ZHA convient parfaitement aux utilisateurs qui recherchent une solution simple et sans complications.</p>
+
+<p><strong>Zigbee2MQTT</strong> offre plus de flexibilité et de contrôle. Elle inclut des fonctionnalités avancées comme les mises à jour OTA firmware, un support de périphériques plus large et une intégration MQTT qui permet une automatisation plus fine. Elle est préférable pour les utilisateurs expérimentés recherchant une personnalisation maximale.</p>
+
+<p><strong>Zigbee Map</strong> est une intégration personnalisée qui fournit une <strong>visualisation graphique complète</strong> de votre topologie maillée. Elle fonctionne avec ZHA et Zigbee2MQTT, affichant comment chaque appareil se connecte au réseau et permettant d'identifier rapidement les zones d'ombre. C'est un outil indispensable pour diagnostiquer les problèmes de connectivité.</p>
+
+<h2>Sélectionner le meilleur coordinateur Zigbee</h2>
+
+<p>Le choix du coordinateur est crucial pour la performance du réseau. Le <strong>Sonoff ZBDongle-E</strong>, basé sur le chipset EFR32MG21, reste le meilleur rapport qualité-prix. Il a fait ses preuves sur des milliers d'instances Home Assistant et continue de fonctionner de manière fiable.</p>
+
+<p>Pour les utilisateurs disposant d'un budget plus important, le <strong>Sonoff Dongle Max</strong>, basé sur l'EFR32MG24, offre les meilleures performances avec le support du firmware 8.x et des antennes duales optimisées. Un coordinateur Ethernet PoE comme le <strong>SLZB-06</strong> offre une flexibilité d'installation maximale, permettant un placement optimal loin de votre serveur.</p>
+
+<h2>Conseils pratiques pour un réseau stable</h2>
+
+<ul>
+  <li><strong>Séparez physiquement</strong> votre coordinateur Zigbee et votre routeur WiFi d'au moins 2 mètres</li>
+  <li><strong>Utilisez WiFi Analyzer</strong> pour identifier les canaux WiFi actifs et choisir un canal Zigbee distant</li>
+  <li><strong>Activez les mises à jour OTA</strong> dans ZHA ou Zigbee2MQTT pour maintenir vos firmwares à jour</li>
+  <li><strong>Consultez Zigbee Map régulièrement</strong> pour détecter les appareils déconnectés ou les chemins de routing inefficaces</li>
+</ul>
+
+<p>En suivant ces pratiques, vous construirez un réseau Zigbee stable, performant et capable d'évoluer avec votre écosystème domotique. L'investissement dans une bonne architecture maillée dès le départ vous épargne des heures de dépannage ultérieures.</p>
+`
+      },
+      {
+        id: "openclaw-productivite",
+        title: "Comment être plus productif grâce à OpenClaw",
+        tags: ["Productivité", "IA", "Open Source"],
+        date: "Février 2026",
+        readtime: 6,
+        excerpt: "OpenClaw est un agent IA open source qui exécute réellement des tâches sur votre machine. Voici comment s'en servir pour automatiser vos workflows et gagner des heures chaque semaine.",
+        content: `
+<h2>OpenClaw : L'Assistant IA qui Exécute Réellement vos Tâches</h2>
+
+<p>Vous en avez assez de demander à une IA de simplement répondre à vos questions ? Bienvenue dans l'ère des <strong>assistants IA autonomes</strong>. OpenClaw est un agent IA révolutionnaire qui ne se contente pas de discuter avec vous, mais qui exécute réellement des tâches sur votre ordinateur. Lancé publiquement début 2026, ce projet open source est rapidement devenu viral auprès des développeurs et des professionnels en quête d'automatisation intelligente.</p>
+
+<h2>Qu'est-ce qu'OpenClaw exactement ?</h2>
+
+<p>OpenClaw est un <strong>agent IA personnel open source</strong> qui fonctionne de manière autonome sur votre machine locale. Contrairement aux chatbots classiques qui se contentent de générer du texte, OpenClaw possède des "<strong>yeux et des mains</strong>" numériques : il peut naviguer sur le web, lire et écrire des fichiers, exécuter des commandes shell, et gérer des workflows sans intervention de votre part.</p>
+
+<p>Le concept est simple mais puissant : imaginez avoir un collègue intelligent capable d'automatiser tout ce que vous pouvez faire sur votre ordinateur. Voilà ce qu'OpenClaw offre.</p>
+
+<h3>Un peu d'histoire</h3>
+
+<p>Le projet a commencé fin 2025 et a été renommé avant son lancement public. En quelques jours, il a dépassé les 60 000 étoiles sur GitHub, devenant l'un des projets les plus en vogue de la plateforme. Aujourd'hui, le projet est développé sous l'égide d'une fondation open source.</p>
+
+<h2>Les fonctionnalités clés</h2>
+
+<h3>Communication multi-canaux</h3>
+
+<p>OpenClaw communique par les canaux que vous utilisez déjà : <strong>WhatsApp, Telegram, Slack, Discord, Microsoft Teams, Google Chat ou iMessage</strong>. Vous donnez des instructions à votre assistant IA sans changer vos habitudes.</p>
+
+<h3>Plus de 50 intégrations</h3>
+
+<p>OpenClaw se connecte à une vaste écosystème d'outils : calendrier, email, système de fichiers, terminal, ainsi que des services comme GitHub, Notion, Linear, et bien d'autres. Avec plus de 100 <em>skills</em> préconfigurées, OpenClaw peut automatiser des tâches complexes sans configuration supplémentaire.</p>
+
+<h3>Exécution locale et confidentialité</h3>
+
+<p>Contrairement à de nombreux assistants IA en cloud, OpenClaw s'exécute <strong>entièrement sur votre machine locale</strong>. Vos données, votre historique de chat, vos préférences : tout reste privé. Rien n'est envoyé aux serveurs externes, ce qui garantit un contrôle total sur vos informations sensibles.</p>
+
+<h3>Complètement gratuit et open source</h3>
+
+<p>OpenClaw fonctionne sous licence MIT — <strong>zéro frais d'abonnement</strong>. Les seuls coûts proviennent des API de modèles IA que vous utilisez. Une utilisation légère coûte environ 10–30 € par mois ; une utilisation intensive peut atteindre 100–150 €. Bien moins cher que les solutions propriétaires comparables.</p>
+
+<h2>Comment bien utiliser OpenClaw pour booster votre productivité</h2>
+
+<h3>1. Automatiser vos tâches répétitives</h3>
+
+<p>Le meilleur usage d'OpenClaw est l'automatisation des <strong>tâches énergivores</strong> que vous répétez régulièrement : créer des rapports, trier des emails, mettre à jour des feuilles de calcul, programmer des réunions. OpenClaw peut tout faire sans intervention.</p>
+
+<p>Par exemple, vous pouvez lui demander : <em>"Lis mes emails importants, résume-les, et crée une tâche pour chaque action requise."</em> Il le fera de manière autonome.</p>
+
+<h3>2. Configurer des workflows personnalisés</h3>
+
+<p>Les <em>skills</em> d'OpenClaw sont des workflows répétables que vous pouvez construire vous-même. Si vous n'êtes pas développeur, vous pouvez créer des skills simples en Markdown. Si vous savez coder, TypeScript vous offre une puissance illimitée.</p>
+
+<p>La communauté partage ses skills sur <strong>ClawHub</strong>, une bibliothèque où vous pouvez trouver des centaines de workflows prêts à l'emploi.</p>
+
+<h3>3. Intégrer vos outils préférés</h3>
+
+<p>Avec 50+ intégrations disponibles, connectez OpenClaw à l'ensemble de votre stack : GitHub pour les développeurs, Notion pour les notes, Linear pour les issues, Slack pour la communication. Tout peut fonctionner ensemble de manière harmonieuse.</p>
+
+<h3>4. Déléguer les tâches qui requièrent du jugement</h3>
+
+<p>Au-delà de l'automatisation basique, OpenClaw excelle dans les tâches qui <strong>requièrent du contexte</strong> : analyser des données, rédiger des rapports, coder, faire de la recherche, ou prendre des décisions basées sur des informations consolidées.</p>
+
+<h2>Tips et astuces pour maximiser votre productivité</h2>
+
+<ul>
+  <li><strong>Commencez petit</strong> : Identifiez deux ou trois tâches qui vous gênent et commencez par là plutôt que d'automatiser tous vos processus d'un coup.</li>
+  <li><strong>Utilisez le langage naturel</strong> : "Prépare l'agenda de ma semaine" est plus rapide que de naviguer dans des menus.</li>
+  <li><strong>Versionnez vos skills</strong> : Comme du code, gardez une trace de vos workflows. En cas de régression, vous pouvez revenir à la version précédente.</li>
+  <li><strong>Protégez les tâches critiques</strong> : Pour les opérations sensibles, paramétrez une confirmation avant exécution.</li>
+  <li><strong>Explorez les skills communautaires</strong> : Avant de coder, vérifiez si quelqu'un a déjà créé ce que vous cherchez.</li>
+  <li><strong>Optimisez les coûts IA</strong> : Utilisez des modèles légers pour les tâches simples et réservez les modèles puissants aux opérations complexes.</li>
+</ul>
+
+<h2>OpenClaw vs. les alternatives</h2>
+
+<ul>
+  <li><strong>vs. ChatGPT</strong> : ChatGPT répond aux questions. OpenClaw exécute réellement les actions demandées.</li>
+  <li><strong>vs. Zapier / Make</strong> : Ces outils nécessitent une configuration manuelle de workflows. OpenClaw comprend vos instructions en langage naturel.</li>
+  <li><strong>vs. Slack Bots</strong> : Les bots Slack sont limités à leur contexte. OpenClaw voit votre ordinateur entier et peut accéder à tous vos outils.</li>
+  <li><strong>vs. Solutions propriétaires</strong> : Open source, gratuit et local — vous gardez le contrôle total de vos données.</li>
+</ul>
+
+<h2>Conclusion : un nouveau paradigme de travail</h2>
+
+<p>OpenClaw représente un changement fondamental dans la façon dont nous travaillons. Au lieu de cliquer, chercher, copier-coller et répéter, vous pouvez maintenant <strong>donner des instructions en langage naturel et laisser l'IA faire le travail</strong>.</p>
+
+<p>Que vous soyez développeur, manager ou créatif, OpenClaw vous offre un assistant capable d'apprendre vos processus et de vous libérer des tâches répétitives. Identifiez trois tâches à automatiser, et découvrez combien d'heures par semaine vous pouvez récupérer.</p>
+`
+      }
+    ];
+
+    // ===== RENDER HOME =====
+    function renderHome() {
+      const grid = document.getElementById('articlesList');
+      grid.innerHTML = articles.map(a => `
+        <a class="card" onclick="showArticle('${a.id}'); return false;" href="#">
+          <div class="card-tags">
+            ${a.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+          </div>
+          <h2>${a.title}</h2>
+          <p>${a.excerpt}</p>
+          <div class="card-meta">
+            <span>${a.date}</span>
+            <span class="dot">·</span>
+            <span>${a.readtime} min</span>
+            <span class="read-more">Lire →</span>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    // ===== SHOW ARTICLE =====
+    function showArticle(id) {
+      const article = articles.find(a => a.id === id);
+      if (!article) return;
+
+      document.getElementById('articleTitle').textContent = article.title;
+      document.getElementById('articleDate').textContent = article.date;
+      document.getElementById('articleReadtime').textContent = article.readtime;
+      document.getElementById('articleBody').innerHTML = article.content;
+      document.getElementById('articleTags').innerHTML = article.tags
+        .map(t => `<span class="tag">${t}</span>`).join('');
+
+      document.getElementById('home-view').classList.add('hidden');
+      const view = document.getElementById('article-view');
+      view.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // progress bar
+      document.getElementById('progressBar').classList.add('visible');
+      updateProgress();
+    }
+
+    // ===== SHOW HOME =====
+    function showHome() {
+      document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('article-view').classList.remove('active');
+      document.getElementById('progressBar').classList.remove('visible');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ===== PROGRESS BAR =====
+    function updateProgress() {
+      const bar = document.getElementById('progressBar');
+      if (!bar.classList.contains('visible')) return;
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      bar.style.width = pct + '%';
+    }
+
+    window.addEventListener('scroll', updateProgress);
+
+    // ===== INIT =====
+    renderHome();
+  </script>
+</body>
+</html>
